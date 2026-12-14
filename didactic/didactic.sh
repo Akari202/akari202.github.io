@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
-# cd -- "$(dirname -- "$0")/.." || exit
-cd "${DEVENV_ROOT:?Run didactic through devenv}" || exit 1
+if [[ -n "${DEVENV_ROOT:-}" ]]; then
+    cd "$DEVENV_ROOT" || exit 1
+elif [[ -n "${GITHUB_WORKSPACE:-}" ]]; then
+    cd "$GITHUB_WORKSPACE" || exit 1
+else
+    echo "Run didactic through devenv or from GitHub Actions" >&2
+    exit 1
+fi
 
 DIST_DIR=dist
 STATIC_DIR=static
