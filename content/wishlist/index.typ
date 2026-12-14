@@ -82,18 +82,11 @@
       }
 
       commitButton.onclick = async () => {
-        const checkboxes = document.querySelectorAll(\".wish-check\");
+        const selected = [...document.querySelectorAll(\".wish-check:checked\")]
+            .map((checkbox) => Number(checkbox.dataset.index))
+            .filter((index) => allWishes[index]?.claimed !== true);
 
-        let changed = false;
-        checkboxes.forEach((i) => {
-          const index = i.dataset.index;
-          if (i.checked && allWishes[index].claimed === flase) {
-            allWishes[index].claimed = true;
-            changed = true;
-          }
-        });
-
-        if (!changed) {
+        if (selected.length === 0) {
           statusDiv.innerText = \"Please select at least one item.\";
           return;
         }
@@ -104,23 +97,27 @@
         commitButton.disabled = true;
         commitButton.innerText = \"Updating...\";
 
+        const updatedWishes = allWishes.map((wish, index) =>
+          selected.includes(index) ? { ...wish, claimed: true } : wish
+        );
+
         statusDiv.innerText = \"Connecting to Netlify...\";
+ 
         try {
           const response = await fetch(NETLIFY_ENDPOINT + \"/.netlify/functions/updateGist\", {
             method: \"POST\",
             headers: { \"Content-Type\": \"application/json\" },
             body: JSON.stringify({
-              filename: \"wishlist.toml\",
+              filename: FILENAME,
               gistId: GIST_ID,
-              content: stringify({ wish: allWishes }),
+              content: stringify({ wish: updatedWishes }),
             }),
           });
-          if (response.ok) {
-            statusDiv.innerText = \"Success! List updated.\";
-            renderList();
-          } else {
-            throw new Error(\"Update failed\");
-          }
+
+          if (!response.ok) throw new Error(\"Update failed\");
+          allWishes = updatedWishes;
+          statusDiv.innerText = \"Success! List updated.\";
+          renderList();
         } catch (err) {
           statusDiv.innerText = \"Could not update list.\";
           console.error(err);

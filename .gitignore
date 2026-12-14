@@ -1,6 +1,7 @@
 tree
 dist/
 content/notes/quaternions.typ
+content/style.css
 typstyle-x86_64-apple-darwin
 
 # Devenv

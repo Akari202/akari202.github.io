@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# cd -- "$(dirname -- "$0")/.." || exit
+cd "${DEVENV_ROOT:?Run didactic through devenv}" || exit 1
 
 DIST_DIR=dist
 STATIC_DIR=static
